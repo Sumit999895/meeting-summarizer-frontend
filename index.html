@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+     
+    <meta charset="utf-8" />
+     
+    <title>AI Meeting Summarizer</title>
+     
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+     
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+     
+    <div class="container">
+         
+      <h1>🤖 AI Meeting Summarizer</h1>
+         
+      <p class="subtitle">
+        Paste your transcript, add an instruction, generate a point-wise
+        summary, edit it, and share via email.
+      </p>
+
+         
+      <!-- Generate Summary -->
+         
+      <section>
+             
+        <h2>1. Generate Summary</h2>
+             
+        <form id="summarizeForm">
+                  <label for="transcript">Transcript</label>        
+          <textarea
+            id="transcript"
+            name="transcript"
+            rows="10"
+            placeholder="Paste transcript here..."></textarea>
+
+                  <label for="instruction">Instruction / Prompt</label>        
+          <textarea
+            id="instruction"
+            name="instruction"
+            rows="3"
+            placeholder="e.g., Summarize in bullet points for executives"></textarea>
+
+                  <button type="submit">Generate Summary</button>      
+        </form>
+             
+        <div id="summarizeStatus" class="status-message"></div>
+             
+        <div id="summarizeLoading" class="loading-spinner">
+                 
+          <div class="spinner"></div>
+                 
+          <p>Generating summary...</p>
+               
+        </div>
+           
+      </section>
+
+         
+      <!-- Edit Summary -->
+         
+      <section>
+             
+        <h2>2. Edit Summary</h2>
+             
+        <textarea
+          id="summary"
+          name="summary"
+          rows="12"
+          placeholder="Your generated summary will appear here and you can edit it..."></textarea>
+           
+      </section>
+
+         
+      <!-- Share via Email -->
+         
+      <section>
+             
+        <h2>3. Share via Email</h2>
+             
+        <form id="shareForm">
+                  <label for="to">Recipients (comma separated)</label>        
+          <input
+            id="to"
+            name="to"
+            type="text"
+            placeholder="alice@example.com, bob@example.com" />
+
+                  <label for="subject">Subject</label>        
+          <input
+            id="subject"
+            name="subject"
+            type="text"
+            value="Meeting Summary" />
+
+                  <label for="summaryToSend">Summary to Send</label>        
+          <textarea
+            id="summaryToSend"
+            name="text"
+            rows="12"
+            placeholder="This will auto-fill from edited summary"></textarea>
+
+                  <button type="submit">Send Email</button>      
+        </form>
+             
+        <div id="shareStatus" class="status-message"></div>
+             
+        <div id="shareLoading" class="loading-spinner">
+                 
+          <div class="spinner"></div>
+                 
+          <p>Simulating email...</p>
+               
+        </div>
+           
+      </section>
+
+         
+      <footer>
+             
+        <p><a href="/health">Backend Health Check</a></p>
+           
+      </footer>
+       
+    </div>
+       
+    <script src="script.js"></script>
+  </body>
+</html>
