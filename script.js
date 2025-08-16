@@ -38,6 +38,13 @@ summarizeForm.addEventListener("submit", async (e) => {
       }
     );
 
+    // CRITICAL FIX: Check if the HTTP status is okay before streaming
+    if (!response.ok) {
+        // Read the error message from the response body
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Server responded with an error.");
+    }
+
     const reader = response.body.getReader();
     const decoder = new TextDecoder("utf-8");
 
