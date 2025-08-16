@@ -18,17 +18,17 @@ function hideStatus(element) {
   element.style.display = "none";
 }
 
-// Handle summary generation
+// Handle summary generation (UPDATED FOR STREAMING)
 summarizeForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   hideStatus(summarizeStatus);
   summarizeLoading.style.display = "block";
+  summaryTextarea.value = ""; // Clear previous summary
 
   const transcript = document.getElementById("transcript").value;
   const instruction = document.getElementById("instruction").value;
 
   try {
-    // Use the absolute path to the backend server, including the API endpoint
     const response = await fetch(
       "https://meeting-summarizer-backend-ekhu.onrender.com/api/summarize-form",
       {
@@ -38,16 +38,34 @@ summarizeForm.addEventListener("submit", async (e) => {
       }
     );
 
-    const data = await response.json();
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8");
 
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to generate summary");
+    // Start reading the stream
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value);
+      const lines = chunk.split("\n\n").filter(Boolean);
+
+      for (const line of lines) {
+        if (line.startsWith("data:")) {
+          try {
+            const data = JSON.parse(line.substring(5));
+            if (data.content) {
+              summaryTextarea.value += data.content;
+              summaryTextarea.scrollTop = summaryTextarea.scrollHeight; // Auto-scroll
+            }
+          } catch (e) {
+            console.error("Error parsing streamed JSON:", e);
+          }
+        }
+      }
     }
 
-    const summary = data.summary || "⚠️ No summary returned";
-    summaryTextarea.value = summary;
-    summaryToSendTextarea.value = summary;
-
+    // Finalize the text after streaming is done
+    summaryToSendTextarea.value = summaryTextarea.value;
     showStatus(summarizeStatus, "Summary generated successfully!", "success");
   } catch (err) {
     showStatus(summarizeStatus, `Error: ${err.message}`, "error");
@@ -56,7 +74,7 @@ summarizeForm.addEventListener("submit", async (e) => {
   }
 });
 
-// Handle summary sharing
+// Handle summary sharing (no changes here)
 shareForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   hideStatus(shareStatus);
@@ -67,7 +85,6 @@ shareForm.addEventListener("submit", async (e) => {
   const text = summaryToSendTextarea.value;
 
   try {
-    // Use the absolute path to the backend server, including the API endpoint
     const response = await fetch(
       "https://meeting-summarizer-backend-ekhu.onrender.com/api/share-form",
       {
